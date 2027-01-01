@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es-VE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El Impostor Criollo</title>
+<meta name="description" content="Juego de fiesta: todos ven la palabra venezolana en su teléfono, menos el impostor.">
+<meta name="theme-color" content="#ffb61e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='52' r='44' fill='%23f6dca6'/%3E%3Crect x='8' y='36' width='84' height='26' rx='13' fill='%23e2321f'/%3E%3Ccircle cx='33' cy='49' r='7' fill='%23fff'/%3E%3Ccircle cx='67' cy='49' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--mango:#ffb61e;--tinta:#1d1747;--rojo:#e2321f;--azul:#2433a8;--crema:#fff6df;--ground:var(--mango);--on:var(--tinta)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--ground);color:var(--on);font:400 17px/1.45 Rubik,system-ui,sans-serif;transition:background .35s;overscroll-behavior:none}
+body[data-g=azul]{--ground:var(--azul);--on:#fff}
+body[data-g=rojo]{--ground:var(--rojo);--on:#fff}
+#app{max-width:520px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;gap:18px;padding:calc(18px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom))}
+h1,h2,.big{font-family:"Bowlby One",Rubik,sans-serif;font-weight:400;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,14vw,62px)}h2{font-size:clamp(27px,8vw,36px)}
+h3{font-size:17px;font-weight:800;margin:0 0 8px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:54px;padding:12px 18px;font-weight:800;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--tinta);color:#fff;width:100%;font-size:19px;min-height:60px}
+[data-g=azul] .pri,[data-g=rojo] .pri{background:var(--mango);color:var(--tinta)}
+.sec{background:transparent;box-shadow:inset 0 0 0 2.5px currentColor;width:100%}
+.lnk{background:none;min-height:44px;padding:6px 8px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.box{background:var(--crema);color:var(--tinta);border-radius:22px;padding:18px}
+input[type=text]{width:100%;min-height:54px;border:2.5px solid var(--tinta);border-radius:14px;background:#fff;color:var(--tinta);padding:10px 14px;font-weight:600;font-size:18px}
+#code{text-transform:uppercase;text-align:center;font-size:24px;letter-spacing:.12em}
+label{font-weight:600;display:block;margin-bottom:6px}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}.fijo{position:sticky;bottom:0;margin:auto -18px calc(-22px - env(safe-area-inset-bottom));padding:12px 18px calc(16px + env(safe-area-inset-bottom));background:var(--ground)}.end{margin-top:auto}.cen{text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:600}
+.codebig{font:400 clamp(50px,18vw,76px)/1 "Bowlby One",Rubik,sans-serif;letter-spacing:.06em;text-align:center}
+.pl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pl li,.pick{display:flex;align-items:center;gap:12px;min-height:54px;font-weight:600}
+.pl svg,.pick svg{width:44px;height:44px;flex:none}.pl .n,.pick .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.off{opacity:.45}.tag{font-size:14px;font-weight:600;opacity:.75}
+.x{min-height:44px;min-width:44px;padding:0;background:none;font-size:24px}
+.seg{display:flex;background:#ecdcb4;border-radius:14px;padding:4px;margin-bottom:16px}
+.seg button{flex:1;min-height:44px;padding:4px;border-radius:11px;background:none}
+.seg [aria-pressed=true]{background:var(--tinta);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:6px 14px;border-radius:22px;background:none;box-shadow:inset 0 0 0 2px #cdb988;font-weight:600;font-size:15px}
+.chips [aria-pressed=true]{background:var(--mango);box-shadow:inset 0 0 0 2px var(--tinta)}
+summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}summary::after{content:"+";margin-left:auto;font-size:26px}details[open]>summary::after{content:"–"}
+details ol{margin:0;padding-left:22px;display:grid;gap:8px}
+/* carta secreta: misma apariencia para todos, para que nadie descubra al impostor de reojo */
+.card{position:relative;width:100%;flex:1;min-height:320px;max-height:460px;border-radius:28px;overflow:hidden;padding:0;background:var(--crema);color:var(--tinta);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-weight:600;visibility:hidden}
+.card.open .in{visibility:visible}.card .in .big{font-size:clamp(30px,10vw,46px);overflow-wrap:anywhere}
+.card .lid{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:22px;transition:transform .22s cubic-bezier(.3,.8,.3,1);background:repeating-linear-gradient(90deg,#ffb61e 0 14px,#e2321f 14px 20px,#1d1747 20px 26px,#1f9bd1 26px 34px)}
+.card.open .lid{transform:translateY(-101%)}
+.card .lid b{background:var(--crema);border-radius:16px;padding:14px 20px;font-size:18px}
+.mini{flex:none;min-height:150px;height:150px;border-radius:20px}.mini .in{padding:12px;gap:4px;font-size:15px}.mini .in .big{font-size:25px}.mini .lid{padding:14px}.mini .lid b{font-size:16px;padding:10px 16px}
+#clk{font:400 clamp(70px,25vw,108px)/1 "Bowlby One",Rubik,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.pick{width:100%;text-align:left;background:rgba(255,255,255,.14);padding:6px 14px}
+.pick[aria-pressed=true]{background:var(--mango);color:var(--tinta)}
+.picks{display:grid;gap:8px}
+.bar{height:8px;border-radius:4px;background:#ecdcb4;overflow:hidden}.bar i{display:block;height:100%;background:var(--rojo)}
+.hero{width:calc(100% + 36px);margin:0 -18px;display:block}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--tinta);color:#fff;border:2px solid var(--mango);padding:14px 18px;border-radius:16px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transform:translateY(12px);transition:.2s}
+#toast.on{opacity:1;transform:none}
+#net{position:fixed;top:0;left:0;right:0;background:var(--tinta);color:#fff;text-align:center;font-weight:600;font-size:15px;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;z-index:5}
+@keyframes peek{0%,80%,100%{transform:translateX(0)}86%,94%{transform:translateX(5px)}90%{transform:translateX(-5px)}}
+.ojos{animation:peek 4s infinite}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="net" hidden>Reconectando…</div>
+<main id="app"><p class="cen" style="margin:auto;font-weight:600">Cargando el juego…</p></main>
+<div id="toast" role="status"></div>
+
+<script>
+/* ============ PALABRAS ============
+   Para agregar más: escribe la palabra dentro de su categoría, separada con | */
+const PALABRAS = {
+  "Comida": "Arepa|Reina pepiada|Pabellón criollo|Hallaca|Cachapa|Empanada de cazón|Tequeños|Pan de jamón|Asado negro|Patacón|Perico|Caraotas negras|Tajadas|Queso de mano|Queso telita|Queso guayanés|Nata|Suero picante|Guasacaca|Mandocas|Pisca andina|Mondongo|Hervido de gallina|Sancocho de pescado|Cachito de jamón|Golfeado|Ensalada de gallina|Pernil|Chicharrón|Cochino frito|Morcilla|Chorizo carupanero|Casabe|Bollitos|Pasticho|Perro caliente|Pepito|Hamburguesa callejera|Parrilla|Yuca frita|Tostones|Pastelitos andinos|Trucha andina|Mojito en coco|Chivo en coco|Carne mechada|Carne en vara|Pisillo de chigüire|Polvorosa de pollo|Domplina|Bollo pelón|Arroz con pollo|Sopa de caraotas|Plátano con queso|Arepa de trigo|Arepa pelúa|Arepa dominó|Arepa de chicharrón|Lentejas|Pan canilla|Pan sobado|Pan campesino|Diablitos|Harina de maíz|Ají dulce|Papelón|Hormigas culonas|Palmito|Lapa|Pescado frito|Tostada con mantequilla",
+  "Dulces y chucherías": "Quesillo|Bienmesabe|Torta negra|Torta tres leches|Dulce de lechosa|Arroz con leche|Majarete|Besitos de coco|Conserva de coco|Catalina|Polvorosa|Suspiro|Papita de leche|Jalea de mango|Bocadillo de guayaba|Cocosette|Susy|Samba|Toronto|Ping Pong|Pirulín|Cri Cri|Torondoy|Galletas María|Pepito de queso|Doritos|Chicharrón de bolsita|Flips|Gomitas|Chupeta|Chicle|Raspado|Cepillado|Helado de coco|Tetas de helado|Barquilla|Algodón de azúcar|Cotufas|Alfondoque|Buñuelos de yuca|Torrejas|Gelatina|Flan|Marquesa de chocolate|Torta de pan|Churros|Abrillantado|Manjar de coco|Melcocha|Torta de auyama",
+  "Bebidas": "Malta|Chicha|Papelón con limón|Cocada|Guarapo de caña|Café con leche|Guayoyo|Marrón|Tizana|Jugo de parchita|Jugo de guayaba|Batido de lechosa|Batido de mango|Ponche crema|Cocuy|Miche andino|Calentado andino|Ron|Cerveza bien fría|Guarapita|Toddy|Refresco de colita|Merengada de cambur|Jugo de tamarindo|Agua de coco|Chocolate caliente|Jugo de guanábana|Avena fría|Té de manzanilla|Leche condensada|Limonada|Jugo de caña|Café negro|Vino navideño|Anís|Agua mineral|Hielo",
+  "Lugares": "El Ávila|Salto Ángel|Los Roques|Roraima|Morrocoy|Choroní|Médanos de Coro|Pico Bolívar|Teleférico de Mérida|Puente sobre el Lago|Isla de Margarita|Canaima|Colonia Tovar|Chichiriviche|Mochima|La Gran Sabana|Delta del Orinoco|Lago de Maracaibo|Río Orinoco|Los Llanos|Mérida|Maracaibo|Caracas|Valencia|Barquisimeto|San Cristóbal|Coro|Ciudad Bolívar|Puerto La Cruz|Maracay|Cumaná|Barinas|Lechería|La Guaira|Laguna de Mucubají|Jají|Los Aleros|Mucuchíes|Lagunillas|El Hatillo|Sabana Grande|Chacao|Petare|Plaza Venezuela|Plaza Altamira|Parque del Este|Metro de Caracas|Poliedro|Estadio Universitario|Teatro Teresa Carreño|Panteón Nacional|Basílica de la Chinita|Santuario de la Divina Pastora|Aeropuerto de Maiquetía|Cementerio del Este|Autopista Francisco Fajardo|Cueva del Guácharo|Cayo Sombrero|Playa El Agua|Playa Medina|Cata|Puerto Cabello|El Junquito|Galipán|Parque Nacional Henri Pittier|San Juan de los Morros|Guanare|Trujillo|Valera|El Tigre|Puerto Ordaz|Represa del Guri|Isla La Tortuga|Páramo La Culata|El Vigía|Laguna de Urao|Apure|Amazonas",
+  "En la casa": "Budare|Tobo de agua|Mata de sábila|Chinchorro|Hamaca|Pilón|Bombona de gas|Planta eléctrica|Tanque de agua|Bombillo|Ventilador|Nevera|Cocina de leña|Cava|Molino de maíz|Exprimidor de limones|Olla de presión|Caldero|Totuma|Colador de tela para café|Greca|Mosquitero|Cholas|Alpargatas|Coleto|Haragán|Cepillo de barrer|Ponchera|Silla de plástico|Mesa de planchar|Porche|Platabanda|Zinc|Reja|Candado|Control remoto|Regulador de voltaje|Extensión|Linterna|Vela|Vajilla de la visita|Adorno de la sala|Pesebre|Arbolito de Navidad|Gaceta|Almohada|Cobija de tigre|Papel higiénico|Jabón azul|Espejo|Escalera|Machete|Martillo|Antena|Router del internet|Cargador|Bolsa llena de bolsas|Lata de galletas con hilos|Calentador|Paraguas|Santo de la abuela",
+  "La calle": "Motorizado|Camionetica|Perrera|Bodega|Kiosco|Buhonero|Panadería|Arepera|Vendedor de chicha|Carrito de perros calientes|Mototaxi|Chofer de autobús|Colector|Fiscal de tránsito|Semáforo|Hueco en la carretera|Policía acostado|Cola de la gasolina|Estación de servicio|Cauchera|Autolavado|Licorería|Farmacia|Peluquería|Barbería|Mercado municipal|Plaza Bolívar|Terminal de pasajeros|Peaje|Parabrisero|Vendedor de tostones en la playa|Heladero|Zapatero|Cajero automático|Pago móvil|Punto de venta|Dólar en efectivo|Vuelto|Remate de caballos|Lotería de animalitos|Cancha de barrio|Cerro|Jeep del barrio|Parada de autobús|Parque infantil|Colegio|Liceo|Universidad|Hospital|Iglesia|Cementerio|Centro comercial|Cine|Cyber|Fotocopiadora|Ferretería|Vendedor de lotería|Afilador de cuchillos|Camión del gas|Camión de la basura|Perro callejero|Gandola|Grúa|Encava",
+  "Animales y naturaleza": "Turpial|Guacamaya|Chigüire|Caimán del Orinoco|Cunaguaro|Oso frontino|Cachicamo|Morrocoy|Iguana|Araguato|Mono capuchino|Perro mucuchíes|Cóndor de los Andes|Delfín rosado|Manatí|Anaconda|Mapanare|Zamuro|Loro real|Perico cara sucia|Garza roja|Gavilán|Colibrí|Guácharo|Rabipelado|Pereza|Oso hormiguero|Danta|Venado|Jaguar|Burro|Caballo criollo|Toro|Gallina|Gallo de pelea|Chivo|Cochino|Pavón|Piraña|Temblador|Bagre|Zancudo|Chiripa|Cucaracha voladora|Bachaco|Alacrán|Sapo|Tuqueque|Araguaney|Orquídea|Frailejón|Mata de mango|Samán|Cocotero|Cactus|Mata de cambur|Relámpago del Catatumbo|Páramo|Aguacero|Neblina|Calor de Maracaibo|Arcoíris|Cascada|Arena de playa|Bambú",
+  "Frutas y conuco": "Mango|Lechosa|Patilla|Cambur|Parchita|Guanábana|Guayaba|Níspero|Mamón|Aguacate|Coco|Piña|Tamarindo|Merey|Jobo|Ciruela de huesito|Zapote|Semeruco|Riñón|Topocho|Plátano|Limón|Mandarina|Naranja|Melón|Fresa|Mora|Cacao|Café|Caña de azúcar|Yuca|Ocumo|Ñame|Apio|Auyama|Jojoto|Papa|Cebollín|Cilantro|Uva de playa|Pomarrosa|Pomalaca|Granada|Higo|Durazno|Tomate de árbol|Mamey|Cotoperiz|Mango verde con sal",
+  "Música y fiestas": "Gaita zuliana|Joropo|Tambor de la costa|Cuatro|Arpa|Maracas|Furro|Charrasca|Tambora|Salsa|Merengue|Changa tuky|Vallenato|Aguinaldo|Parranda|Calipso de El Callao|Alma llanera|Himno nacional|Hora loca|Minitecas|Carnaval|Semana Santa|Feria de la Chinita|Feria del Sol|Feria de San Sebastián|Diablos Danzantes de Yare|San Benito|Paradura del Niño|Quema de Judas|Patinata|Misa de gallo|Las doce uvas|Maleta de Año Nuevo|Ropa interior amarilla|Cañonazo de las doce|Fuegos artificiales|Cohetones|Estrellitas|Amigo secreto|Niño Jesús|San Nicolás|Reyes Magos|Piñata|Cotillón|Cumpleaños|Ay qué noche tan preciosa|Quince años|Matrimonio|Bautizo|Graduación|Despecho|Karaoke|Día de las Madres|Baile pegado|Corneta a todo volumen|Viejo Año|Estrenos del 24|Burriquita|Sebucán|Palo de mayo|Velorio de Cruz de Mayo|Coleo de toros",
+  "Juegos y deportes": "Béisbol|Leones del Caracas|Navegantes del Magallanes|Caracas contra Magallanes|Águilas del Zulia|Tigres de Aragua|Cardenales de Lara|La Vinotinto|Fútbol|Básquet|Boxeo|Bolas criollas|Dominó|Truco|Ajiley|Bingo|Perinola|Trompo|Metras|Papagayo|Gurrufío|Chapita|Pelotica de goma|Kikimbol|La ere|El escondite|La candelita|Stop|Ludo|Carrera de sacos|El pañuelito|Palo encebado|Yoyo|Muñeca de trapo|Jonrón|Ponche|Gol|Árbitro|Surf|Ciclismo|La Vuelta al Táchira|Esgrima|Salto triple|Caballito de madera|Policías y ladrones|La botellita|Volibol de playa|Tobogán|Columpio|Ajedrez|Ula ula|Saltar la cuerda",
+  "Personajes y leyendas": "Simón Bolívar|Francisco de Miranda|Antonio José de Sucre|José Antonio Páez|Manuelita Sáenz|Luisa Cáceres de Arismendi|Andrés Bello|Simón Rodríguez|Negro Primero|Guaicaipuro|José Gregorio Hernández|Simón Díaz|Oscar D'León|Franco de Vita|Ricardo Montaner|Chino y Nacho|Renny Ottolina|Carolina Herrera|Jacinto Convit|Armando Reverón|Carlos Cruz-Diez|Rómulo Gallegos|Teresa Carreño|Gustavo Dudamel|Yulimar Rojas|Miguel Cabrera|José Altuve|Luis Aparicio|Salomón Rondón|Irene Sáez|El Silbón|La Sayona|La Llorona|Florentino y el Diablo|María Lionza|El Carretón|El hombre del saco|La bola de fuego|Las cinco águilas blancas|Doña Bárbara|Miss Venezuela|La abuela|La suegra|El cuñado|El tío borracho|La vecina chismosa|El compadre|El muchacho de los mandados|La profesora de matemáticas|El portero del edificio|El brujo|El llanero|El gocho|El maracucho|El margariteño|El caraqueño",
+  "Palabras bien criollas": "Chamo|Pana|Chévere|Vaina|Bochinche|Chisme|Guachafita|Coroto|Perol|Cachivache|Jeva|Sifrino|Rumba|Ratón|Echar los perros|Ponerse las pilas|Burda|Fino|Chimbo|Mamadera de gallo|Vacilón|Zaperoco|Matraca|Palanca|Rebusque|Tigre|Chamba|Catire|Musiú|Cónfiro|Naguará|Qué molleja|Épale|Chalequeo|Tremendo bonche|Chinchín|Real|Culillo|Yeyo|Patatús|Soponcio|Mal de ojo|Sereno|Cotufa en el golfo|Arroz con mango|Pava|Mabita|Chiripazo|Golilla|Ñapa|Bululú|Perolero|Pantallero|Echón|Balurdo|Coleado|Arrocero|Guachimán|Cambalache|Macundales|Empate|Arrejuntarse|Lambucio|Pichirre|Zanahoria|Sapo de la clase|Pegar un grito|Echarse palos|Hacer una vaca|Ahorita|Ya voy llegando"
+};
+/* "Mezclas infinitas": combinaciones armadas al azar */
+const QUIEN = "Un motorizado|La abuela|Un maracucho|Un gocho|Un llanero|La suegra|Un chigüire|El Niño Jesús|La Sayona|Un guachimán|La vecina chismosa|Una guacamaya|Un heladero|El colector del autobús|Un buhonero|Una miss|Un pelotero|Un cochino|San Nicolás|El cuñado|Un perro callejero|El Silbón|Un mototaxista|Una sifrina|El profesor del liceo|Un zamuro|La tía soltera|Un burro|Un pescador|El panadero".split("|");
+const QUEHACE = "comiendo arepa|bailando gaita|jugando dominó|haciendo hallacas|echando gasolina|durmiendo en un chinchorro|vendiendo empanadas|tomando malta|jugando truco|tocando cuatro|en moto|con ratón|pidiendo un pago móvil|cantando un despecho|buscando señal|robándose un mango|bailando tambor|en una piñata|comprando chucherías|peleando por el vuelto|cargando una bombona|tomándose una selfi|esperando el autobús|con una maleta|comiendo perro caliente|regateando|contando un chisme|volando papagayo|bañándose con tobo|viendo la novela".split("|");
+const DONDE = "en la playa|en El Ávila|en el Metro de Caracas|en el teleférico|en el Puente sobre el Lago|en Los Médanos|en una panadería|en el terminal|en Canaima|en un velorio|en la Plaza Bolívar|en un matrimonio|en el páramo|en un juego Caracas-Magallanes|en la bodega|en la platabanda|en un ascensor|en la cola del banco|en Margarita|en la misa de gallo|en el liceo|en una gandola|en un autobús sin aire|en Sabana Grande|en Los Roques|en la peluquería|en el hospital|en un apagón|en la Feria del Sol|en Año Nuevo".split("|");
+const MEZCLA = "Mezclas infinitas";
+for (const k in PALABRAS) PALABRAS[k] = [...new Set(PALABRAS[k].split("|"))];
+const CATS = [...Object.keys(PALABRAS), MEZCLA];
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase, ref, get, set, update, remove, push, onValue, onDisconnect, runTransaction } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+/* Usa el mismo Firebase de Cocotazo. Las salas de este juego empiezan por "IMP-" para no mezclarse. */
+const firebaseConfig = {
+  apiKey: "AIzaSyAsM0IkAWTQzNa5pEKbFqCAIIDJS0GOFrQ",
+  authDomain: "tablero-criollo.firebaseapp.com",
+  databaseURL: "https://tablero-criollo-default-rtdb.firebaseio.com",
+  projectId: "tablero-criollo",
+  appId: "1:578754975618:web:8b3feac5f038b29bc7a19b"
+};
+const fb = initializeApp(firebaseConfig);
+const auth = initializeAuth(fb, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] });
+const db = getDatabase(fb);
+/*EMULADOR*/
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s), app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n, any = a => a[rnd(a.length)];
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mem = { get(k) { try { return localStorage.getItem("imp_" + k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem("imp_" + k) : localStorage.setItem("imp_" + k, v); } catch { } } };
+const tapar = s => btoa(unescape(encodeURIComponent(s))).split("").reverse().join("");
+const destapar = s => { try { return decodeURIComponent(escape(atob(s.split("").reverse().join("")))); } catch { return ""; } };
+let tt; const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 3200); };
+const R = (code, p = "") => ref(db, "rooms/IMP-" + code + (p ? "/" + p : ""));
+
+/* ---------- dibujos: cada jugador es una arepa ---------- */
+const RELL = ["#e2321f", "#2433a8", "#1f9bd1", "#8b3fa0", "#2b8a4b", "#ff7a1a", "#1d1747", "#d6447f"];
+function arepa(i, mask) {
+  const c = RELL[i % 8], f = (i >> 3) % 3, m = ["M36 64q14 12 28 0", "M38 66h24", "M42 63q8 10 16 0q-8 -5 -16 0"][f];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="54" r="43" fill="${c}"/><circle cx="50" cy="48" r="42" fill="#f9e3b4"/><path d="M26 22q8 -7 16 -8M60 15q9 2 15 8M20 76q5 6 11 9M70 84q6 -3 10 -8" stroke="#b9712c" stroke-width="6" stroke-linecap="round" fill="none"/>${mask ? '<path d="M7 36q43 -12 86 0v18q-43 12 -86 0z" fill="#1d1747"/>' : ""}<g class="${mask ? "ojos" : ""}"><circle cx="35" cy="45" r="${mask ? 8 : 5.5}" fill="${mask ? "#fff" : "#1d1747"}"/><circle cx="65" cy="45" r="${mask ? 8 : 5.5}" fill="${mask ? "#fff" : "#1d1747"}"/>${mask ? '<circle cx="38" cy="45" r="4" fill="#1d1747"/><circle cx="68" cy="45" r="4" fill="#1d1747"/>' : ""}</g><path d="${m}" stroke="#1d1747" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+}
+const pos = (x, y, s, i, m) => `<svg x="${x}" y="${y}" width="${s}" height="${s}">${arepa(i, m)}</svg>`;
+const HERO = `<svg class="hero" viewBox="0 0 400 210" role="img" aria-label="Varias arepas sobre un budare; una lleva antifaz">${pos(18, 22, 96, 1)}${pos(286, 18, 96, 4)}${pos(92, 8, 104, 10)}${pos(204, 6, 104, 19)}<ellipse cx="200" cy="222" rx="236" ry="62" fill="#1d1747"/><ellipse cx="200" cy="214" rx="222" ry="50" fill="#37306b"/>${pos(44, 90, 104, 6)}${pos(252, 90, 104, 7)}${pos(138, 74, 126, 0, true)}</svg>`;
+
+/* ---------- estado ---------- */
+let uid = null, code = null, room = null, unsub = null, offset = 0, online = true, busy = false, pick = null, lastKey = "", bye = null;
+let nombre = mem.get("name") || "", av = +(mem.get("av") ?? rnd(24));
+const now = () => Date.now() + offset;
+const people = r => Object.entries(r?.players || {}).filter(([, p]) => p && p.name).map(([id, p]) => ({ id, ...p })).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+const boss = () => room && room.host === uid;
+const dentro = r => people(r).filter(p => r.round?.in?.[p.id]);
+const esImp = id => !!room.round?.imp?.[id];
+const DEF = { imp: 1, hint: true, time: 180 };
+
+/* ---------- entrar y salir ---------- */
+async function entrarUid() { if (uid) return; const c = await signInAnonymously(auth); uid = c.user.uid; }
+const error = e => { console.error(e); const c = String(e?.code || e?.message || e); toast(/network|offline/i.test(c) ? "Sin internet. Revisa tu conexión." : /permission/i.test(c) ? "El servidor no dio permiso. Intenta de nuevo." : e?.mio ? e.message : "Algo falló. Intenta de nuevo."); };
+const mio = m => Object.assign(new Error(m), { mio: true });
+const yo = () => ({ name: nombre, av, at: now(), online: true, score: 0 });
+async function crear() {
+  await entrarUid();
+  for (let i = 0; i < 15; i++) {
+    const c = Array.from({ length: 4 }, () => any([..."ABCDEFGHJKLMNPQRSTUVWXYZ"])).join("");
+    const t = await runTransaction(R(c), cur => cur ? undefined : { game: "impostor", host: uid, created: now(), phase: "lobby", cfg: DEF, players: { [uid]: yo() } });
+    if (t.committed) return conectar(c);
+  }
+  throw mio("No se pudo crear la sala. Intenta de nuevo.");
+}
+async function unirse(c) {
+  await entrarUid();
+  const s = (await get(R(c))).val();
+  if (!s || !s.players) throw mio("No existe una sala con ese código.");
+  const old = s.players[uid];
+  if (!old?.name && people(s).length >= 20) throw mio("La sala está llena (20 personas).");
+  if (people(s).some(p => p.id !== uid && p.name.toLowerCase() === nombre.toLowerCase())) throw mio("Ya hay alguien con ese nombre en la sala.");
+  await update(R(c, "players/" + uid), old?.name ? { name: nombre, av, online: true } : yo());
+  conectar(c);
+}
+function conectar(c) {
+  soltar(); code = c; mem.set("room", c); lastKey = "";
+  try { history.replaceState(null, "", "#" + c); } catch { }
+  let visto = false;
+  unsub = onValue(R(c), s => {
+    const v = s.val(), ph = room?.phase;
+    if (!v?.players?.[uid]?.name) { if (visto) { salirLocal(); toast("Saliste de la sala."); } return; }
+    visto = true; room = v;
+    if (v.phase !== ph) { pick = null; scrollTo(0, 0); if (v.phase !== "lobby") navigator.vibrate?.(60); }
+    pintar(); mandar();
+  }, e => { salirLocal(); error(e); });
+  presencia(); despierta();
+}
+function presencia() {
+  if (!code || !uid || !online) return;
+  const r = R(code, "players/" + uid + "/online");
+  bye = onDisconnect(r); bye.set(false).catch(() => { }); set(r, true).catch(() => { });
+}
+function soltar() { unsub?.(); unsub = null; bye?.cancel().catch(() => { }); bye = null; }
+function salirLocal() { soltar(); room = null; code = null; mem.set("room", null); lastKey = ""; try { history.replaceState(null, "", location.pathname + location.search); } catch { } pintar(); }
+async function salir() {
+  const c = code, otros = people(room).filter(p => p.id !== uid), h = boss();
+  soltar();
+  if (!otros.length) await remove(R(c)).catch(() => { });
+  else { if (h) await update(R(c), { host: (otros.find(p => p.online) || otros[0]).id }).catch(() => { }); await remove(R(c, "players/" + uid)).catch(() => { }); }
+  salirLocal();
+}
+onValue(ref(db, ".info/serverTimeOffset"), s => offset = s.val() || 0);
+let netT; onValue(ref(db, ".info/connected"), s => { online = !!s.val(); clearTimeout(netT); if (online) { $("#net").hidden = true; presencia(); } else netT = setTimeout(() => $("#net").hidden = !code, 3000); });
+let wl; async function despierta() { try { if (code && document.visibilityState === "visible") wl = await navigator.wakeLock?.request("screen"); } catch { } }
+document.addEventListener("visibilitychange", () => { despierta(); if (document.visibilityState === "visible") presencia(); });
+
+/* ---------- la ronda ---------- */
+function sacarPalabra() {
+  const cats = CATS.filter(c => room.cfg.off?.[CATS.indexOf(c)] !== true);
+  const suyas = Object.entries(room.custom || {}).filter(([, x]) => !x.used);
+  if (suyas.length && rnd(100) < 35) { const [k, x] = any(suyas); return { w: destapar(x.w), c: "Palabra de ustedes", autor: x.by, k }; }
+  let usadas = []; try { usadas = JSON.parse(mem.get("used") || "[]"); } catch { }
+  const ya = new Set(usadas);
+  let c = any(cats.length ? cats : CATS), w, libres = c === MEZCLA ? [] : PALABRAS[c].filter(x => !ya.has(x));
+  if (c !== MEZCLA && !libres.length) { const t = new Set(PALABRAS[c]); usadas = usadas.filter(x => !t.has(x)); libres = PALABRAS[c]; }
+  w = c === MEZCLA ? `${any(QUIEN)} ${any(QUEHACE)} ${any(DONDE)}` : any(libres);
+  if (c !== MEZCLA) { usadas.push(w); mem.set("used", JSON.stringify(usadas)); }
+  return { w, c };
+}
+const maxImp = n => n >= 7 ? 3 : n >= 5 ? 2 : 1;
+async function empezar() {
+  const ps = people(room).filter(p => p.online);
+  if (ps.length < 3) throw mio("Hacen falta al menos 3 personas conectadas.");
+  const s = sacarPalabra(), ids = mix(ps.map(p => p.id));
+  const n = Math.min(room.cfg.imp, maxImp(ps.length));
+  const imp = mix(ids.filter(i => i !== s.autor)).slice(0, n);
+  const u = { phase: "word", seen: null, votes: null, res: null, round: { n: (room.round?.n || 0) + 1, w: tapar(s.w), c: s.c, in: Object.fromEntries(ids.map(i => [i, true])), imp: Object.fromEntries(imp.map(i => [i, true])), order: ids } };
+  if (s.k) u["custom/" + s.k + "/used"] = true;
+  await update(R(code), u);
+}
+const hablar = () => update(R(code), { phase: "talk", "round/end": room.cfg.time ? now() + room.cfg.time * 1000 : null });
+const votar = () => update(R(code), { phase: "vote", votes: null });
+async function contar() {
+  const t = {}; for (const [v, a] of Object.entries(room.votes || {})) if (room.round.in[v]) t[a] = (t[a] || 0) + 1;
+  const max = Math.max(0, ...Object.values(t)), top = Object.keys(t).filter(k => t[k] === max);
+  const out = max && top.length === 1 ? top[0] : null;
+  if (out && esImp(out)) return update(R(code), { phase: "guess", res: { out } });
+  await cerrar({ out, win: "imp" }, 2);
+}
+async function cerrar(res, pts) {
+  const u = { phase: "end", res };
+  for (const p of dentro(room)) if (esImp(p.id) === (res.win === "imp")) u[`players/${p.id}/score`] = (p.score || 0) + pts;
+  await update(R(code), u);
+}
+const limpia = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\b(el|la|los|las|un|una|de|del|en|con|a)\b/g, "").replace(/\s+/g, "");
+function dist(a, b) { let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const q = [i]; for (let j = 1; j <= b.length; j++)q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = q; } return p[b.length]; }
+const acierta = (g, w) => { g = limpia(g); w = limpia(w); return !!g && dist(g, w) <= (w.length > 7 ? 2 : w.length > 4 ? 1 : 0); };
+/* el teléfono del anfitrión avanza las fases solo */
+let hostT, ult = "";
+function mandar() {
+  clearTimeout(hostT);
+  const h = room.players[room.host];
+  if (!(h?.name && h.online)) { const s = people(room).find(p => p.online); if (s?.id === uid && uid !== room.host) hostT = setTimeout(() => update(R(code), { host: uid }).catch(() => { }), 9000); return; }
+  if (!boss()) return;
+  const vivos = dentro(room).filter(p => p.online), k = room.phase + room.round?.n;
+  if (!vivos.length || ult === k) return;
+  const go = f => { ult = k; f().catch(e => { ult = ""; error(e); }); };
+  if (room.phase === "word" && vivos.every(p => room.seen?.[p.id])) go(hablar);
+  else if (room.phase === "vote" && vivos.every(p => room.votes?.[p.id])) go(contar);
+  else if (room.phase === "guess" && !room.players[room.res.out]?.name) go(() => cerrar({ ...room.res, win: "gente" }, 1));
+}
+
+/* ---------- pantallas ---------- */
+const lista = (ps, der) => `<ul class="pl">${ps.map(p => `<li class="${p.online ? "" : "off"}">${arepa(p.av)}<span class="n">${esc(p.name)}${p.id === uid ? " (tú)" : ""}</span>${der(p)}</li>`).join("")}</ul>`;
+const carta = mini => {
+  const soy = esImp(uid), r = room.round;
+  const t = soy ? `<span>Te tocó ser</span><span class="big">El impostor</span><span>${room.cfg.hint ? "Pista: " + esc(r.c) : "Disimula y adivina la palabra"}</span>` : `<span>La palabra es</span><span class="big">${esc(destapar(r.w))}</span><span>${esc(r.c)}</span>`;
+  return `<button class="card ${mini ? "mini" : ""}" id="carta" aria-label="Mantén presionado para ver tu carta"><span class="in">${t}</span><span class="lid"><b>Mantén presionado para ver</b></span></button>`;
+};
+const arriba = t => `<div class="top"><span>${t}</span><button class="lnk" data-a="salir">Salir</button></div>`;
+const V = {
+  home() {
+    const inv = /^#[A-Za-z]{4}$/.test(location.hash) ? location.hash.slice(1).toUpperCase() : "", c = inv || mem.get("room") || "";
+    return ["mango", `${HERO}<h1>El Impostor Criollo</h1><p>Todos ven la palabra en su teléfono, menos uno. Descúbranlo antes de que los engañe.</p>
+<div class="box"><label for="name">Tu nombre</label><div class="row"><button class="x" data-a="cara" aria-label="Cambiar tu arepa" style="width:54px;height:54px;flex:none">${arepa(av)}</button><input type="text" id="name" maxlength="14" autocomplete="off" placeholder="Ej: Miguel" value="${esc(nombre)}"></div>
+<div style="height:16px"></div><label for="code">Código de la sala</label><div class="row"><input type="text" id="code" class="grow" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" value="${esc(c)}"><button class="pri" data-a="unirse" style="width:auto">Entrar</button></div></div>
+<button class="${inv ? "sec" : "pri"}" data-a="crear">Crear una sala nueva</button>
+<details><summary>Cómo se juega</summary><ol><li>Una persona crea la sala y comparte el código. Cada quien entra desde su teléfono.</li><li>Cada uno mira su carta en secreto. El impostor no recibe la palabra.</li><li>Por turnos, cada quien dice en voz alta una sola palabra relacionada.</li><li>Voten en el teléfono. Si atrapan a un impostor, le queda un chance: adivinar la palabra.</li><li>Puntos: 1 para cada inocente si lo atrapan, 1 para el impostor si adivina la palabra y 2 si se escapa.</li></ol></details>`];
+  },
+  lobby() {
+    const ps = people(room), b = boss(), c = room.cfg, on = ps.filter(p => p.online).length, mx = maxImp(on), cu = Object.keys(room.custom || {}).length;
+    const seg = (k, ops) => `<div class="seg">${ops.map(([v, t, d]) => `<button data-a="cfg" data-k="${k}" data-v="${v}" aria-pressed="${(k === "imp" ? Math.min(c.imp, mx) : c[k]) === v}" ${!b || d ? "disabled" : ""}>${t}</button>`).join("")}</div>`;
+    return ["mango", `${arriba("Sala de espera")}<div><p class="cen">Código de la sala</p><p class="codebig">${code}</p></div><button class="sec" data-a="compartir">Invitar por WhatsApp</button>
+<section class="box"><h3>Jugadores: ${ps.length}</h3>${lista(ps, p => `<span class="tag">${p.id === room.host ? "Anfitrión" : ""}${p.score ? (p.id === room.host ? " · " : "") + p.score + " pts" : ""}</span>${b && p.id !== uid ? `<button class="x" data-a="sacar" data-id="${esc(p.id)}" aria-label="Sacar a ${esc(p.name)}">×</button>` : ""}`)}</section>
+<section class="box"><h3>Agrega tus propias palabras</h3><div class="row"><input type="text" id="word" class="grow" maxlength="40" autocomplete="off" placeholder="Ej: El carro de mi tío"><button class="pri" data-a="palabra" style="width:auto">Poner</button></div><p class="tag" style="margin-top:8px">${cu ? `${cu} agregada${cu > 1 ? "s" : ""}. ` : ""}Nadie más la ve, y si sale, no serás el impostor.</p></section>
+<section class="box"><h3>Impostores</h3>${seg("imp", [[1, "1"], [2, "2", mx < 2], [3, "3", mx < 3]])}<h3>Pista para el impostor</h3>${seg("hint", [[true, "Ve la categoría"], [false, "Sin pista"]])}<h3>Tiempo para hablar</h3>${seg("time", [[120, "2 min"], [180, "3 min"], [300, "5 min"], [0, "Libre"]])}<h3>Categorías</h3><div class="chips">${CATS.map((x, i) => `<button data-a="cat" data-i="${i}" aria-pressed="${c.off?.[i] !== true}" ${b ? "" : "disabled"}>${x}</button>`).join("")}</div>${b ? "" : `<p class="tag" style="margin-top:12px">Los ajustes los cambia el anfitrión.</p>`}</section>
+<div class="fijo">${b ? `<button class="pri" data-a="empezar" ${on < 3 ? "disabled" : ""}>${on < 3 ? `Faltan ${3 - on} para empezar` : "Empezar"}</button>` : `<p class="cen"><b>Esperando a que ${esc(room.players[room.host]?.name || "el anfitrión")} empiece…</b></p>`}</div>`];
+  },
+  fuera() { return ["azul", `${arriba("Ronda " + room.round.n)}<div style="margin:auto 0" class="cen"><h2>Hay una ronda en curso</h2><p style="margin-top:12px">Entras en la próxima. Mientras, mira y no soples.</p></div>${lista(dentro(room), () => "")}`]; },
+  word() {
+    const ps = dentro(room), v = ps.filter(p => room.seen?.[p.id]), ya = room.seen?.[uid];
+    return ["azul", `${arriba("Ronda " + room.round.n)}<h2>Mira tu carta sin que nadie te vea</h2>${carta()}${ya ? `<p class="cen"><b>Listos ${v.length} de ${ps.length}</b><br>Falta: ${ps.filter(p => !room.seen?.[p.id]).map(p => esc(p.name)).join(", ")}</p>` : `<button class="pri" data-a="visto" id="visto" ${mirada === room.round.n ? "" : "disabled"}>Ya la vi</button>`}${boss() && ya ? `<button class="lnk" data-a="hablar">Empezar sin esperar</button>` : ""}`];
+  },
+  talk() {
+    const ps = dentro(room), o = room.round.order.map(i => ps.find(p => p.id === i)).filter(Boolean), ni = Object.keys(room.round.imp).length;
+    return ["azul", `${arriba("Ronda " + room.round.n)}<div><h2 class="cen">Empieza ${esc(o[0]?.name)}</h2><p class="cen" style="margin-top:8px">Digan una palabra cada uno, en este orden. Hay ${ni === 1 ? "1 impostor" : ni + " impostores"}.</p></div>${room.round.end ? `<div id="clk"></div>` : ""}${lista(o, () => "")}${carta(true)}<div class="end">${boss() ? `<button class="pri" data-a="votar">Ir a votar</button>` : `<p class="cen"><b>${esc(room.players[room.host]?.name)} abre la votación</b></p>`}</div>`];
+  },
+  vote() {
+    const ps = dentro(room), mi = room.votes?.[uid], n = ps.filter(p => room.votes?.[p.id]).length;
+    return ["rojo", `${arriba(`Votaron ${n} de ${ps.length}`)}<h2>${mi ? "Voto listo. Esperando a los demás…" : "¿Quién es el impostor?"}</h2><div class="picks">${ps.filter(p => p.id !== uid).map(p => `<button class="pick" data-a="pick" data-id="${esc(p.id)}" aria-pressed="${(mi || pick) === p.id}" ${mi ? "disabled" : ""}>${arepa(p.av)}<span class="n">${esc(p.name)}</span></button>`).join("")}</div><div class="end">${mi ? (boss() ? `<button class="sec" data-a="contar">Cerrar la votación ya</button>` : "") : `<button class="pri" data-a="voto" ${pick ? "" : "disabled"}>Votar</button>`}</div>`];
+  },
+  guess() {
+    const o = room.players[room.res.out] || { name: "El impostor", av: 0 }, soy = room.res.out === uid;
+    return ["rojo", `${arriba("Ronda " + room.round.n)}<div class="cen" style="margin:auto 0;display:grid;gap:16px;justify-items:center"><div style="width:170px">${arepa(o.av, true)}</div><h2>${soy ? "¡Te atraparon!" : `¡Atraparon a ${esc(o.name)}!`}</h2><p>${soy ? `Te queda un chance: adivina la palabra.${room.cfg.hint ? "<br>Categoría: " + esc(room.round.c) : ""}` : "Le queda un chance: adivinar la palabra. ¡No soplen!"}</p></div>${soy ? `<input type="text" id="guess" maxlength="60" autocomplete="off" placeholder="La palabra es…" aria-label="Tu respuesta"><button class="pri" data-a="adivinar">Responder</button><button class="lnk" data-a="rendirse">Me rindo</button>` : boss() ? `<button class="lnk" data-a="rendirse">Saltar su turno</button>` : ""}`];
+  },
+  end() {
+    const e = room.res, g = e.win === "gente", imps = Object.keys(room.round.imp).map(i => room.players[i] || { name: "Se fue", av: 0 }), ps = dentro(room);
+    const v = {}; for (const a of Object.values(room.votes || {})) v[a] = (v[a] || 0) + 1;
+    const mx = Math.max(1, ...Object.values(v)), ex = room.players[e.out]?.name;
+    const por = e.guess ? (g ? `Lo atraparon y dijo «${esc(e.guess)}». No era.` : `Lo atraparon, pero adivinó: «${esc(e.guess)}».`) : g ? "Lo atraparon y no adivinó la palabra." : ex ? `Sacaron a ${esc(ex)}, que era inocente.` : "Hubo empate y nadie salió.";
+    return [g ? "mango" : "rojo", `${arriba("Ronda " + room.round.n)}<h2 class="cen">${g ? "¡Ganó la gente!" : imps.length > 1 ? "¡Ganaron los impostores!" : "¡Ganó el impostor!"}</h2><div class="row" style="justify-content:center;gap:16px">${imps.map(p => `<div class="cen" style="width:${imps.length > 1 ? 96 : 140}px">${arepa(p.av, true)}<b>${esc(p.name)}</b></div>`).join("")}</div><p class="cen">${por}</p>
+<div class="box cen"><p>La palabra era</p><p class="big" style="font-size:clamp(25px,8vw,36px);overflow-wrap:anywhere">${esc(destapar(room.round.w))}</p></div>
+<section class="box"><h3>Votos</h3>${ps.filter(p => v[p.id]).sort((a, b) => v[b.id] - v[a.id]).map(p => `<div style="margin-bottom:10px"><div class="row"><span class="grow">${esc(p.name)}</span><b>${v[p.id]}</b></div><div class="bar"><i style="width:${v[p.id] / mx * 100}%"></i></div></div>`).join("") || "<p>Nadie votó.</p>"}<h3 style="margin-top:18px">Puntos</h3>${lista(people(room).sort((a, b) => (b.score || 0) - (a.score || 0)), p => `<b>${p.score || 0}</b>`)}</section>
+<div class="end">${boss() ? `<button class="pri" data-a="empezar">Otra ronda</button><button class="lnk" data-a="lobby" style="width:100%">Cambiar ajustes</button>` : `<p class="cen"><b>Esperando la próxima ronda…</b></p>`}</div>`];
+  }
+};
+let mirada = 0;
+function pintar() {
+  let v = !room ? "home" : V[room.phase] ? room.phase : "lobby";
+  if (room && v !== "lobby" && v !== "end" && !room.round?.in?.[uid]) v = "fuera";
+  const [g, h] = V[v](), key = v + g + h;
+  if (key === lastKey) return;
+  lastKey = key;
+  if (abierta && (v === "word" || v === "talk")) { pend = true; return; }   // no interrumpir a quien está mirando su carta
+  const act = document.activeElement?.id, vals = {}, mismo = app.dataset.v === v;
+  if (mismo) { app.querySelectorAll("input").forEach(i => vals[i.id] = [i.value, i.selectionStart]); vals.d = !!app.querySelector("details[open]"); }
+  app.innerHTML = h; app.dataset.v = v; document.body.dataset.g = g;
+  $("meta[name=theme-color]").content = { mango: "#ffb61e", azul: "#2433a8", rojo: "#e2321f" }[g];
+  for (const id in vals) { const i = document.getElementById(id); if (i) { i.value = vals[id][0]; if (act === id) { i.focus(); i.setSelectionRange(vals[id][1], vals[id][1]); } } }
+  if (vals.d) app.querySelector("details")?.setAttribute("open", "");
+  reloj();
+}
+function reloj() {
+  const c = $("#clk"); if (!c || !room?.round?.end) return;
+  const s = Math.max(0, Math.ceil((room.round.end - now()) / 1000)), t = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  if (c.textContent !== t) { if (!s && c.textContent) { navigator.vibrate?.([200, 100, 200]); toast("¡Se acabó el tiempo! A votar."); } c.textContent = t; }
+}
+setInterval(reloj, 250);
+
+/* ---------- carta: se ve solo mientras se presiona ---------- */
+let abierta = false, pend = false;
+const abrir = () => { const c = $("#carta"); if (!c) return; abierta = true; c.classList.add("open"); mirada = room.round.n; const b = $("#visto"); if (b) b.disabled = false; };
+const tapa = () => { if (!abierta) return; abierta = false; $("#carta")?.classList.remove("open"); if (pend) { pend = false; lastKey = ""; } setTimeout(() => !abierta && room && pintar(), 230); };
+app.addEventListener("pointerdown", e => { if (e.target.closest("#carta")) { e.preventDefault(); abrir(); } });
+for (const x of ["pointerup", "pointercancel", "blur"]) addEventListener(x, tapa);
+app.addEventListener("keydown", e => { if (e.target.id === "carta" && (e.key === " " || e.key === "Enter")) { e.preventDefault(); abrir(); } });
+addEventListener("keyup", tapa);
+document.addEventListener("visibilitychange", () => document.hidden && tapa());
+app.addEventListener("contextmenu", e => e.target.closest("#carta") && e.preventDefault());
+
+/* ---------- botones ---------- */
+const conNombre = () => { nombre = $("#name").value.trim().replace(/\s+/g, " "); if (!nombre) { $("#name").focus(); throw mio("Escribe tu nombre primero."); } mem.set("name", nombre); mem.set("av", av); };
+const A = {
+  cara() { nombre = $("#name").value; av = (av + 1) % 24; mem.set("av", av); pintar(); },
+  async crear() { conNombre(); await crear(); },
+  async unirse() { const c = $("#code").value.trim().toUpperCase(); conNombre(); if (!/^[A-Z]{4}$/.test(c)) throw mio("El código tiene 4 letras."); await unirse(c); },
+  async compartir() {
+    const web = location.protocol.startsWith("http"), t = `¡Vente a jugar El Impostor Criollo! Código de la sala: ${code}` + (web ? "\n" + location.origin + location.pathname + "#" + code : "");
+    window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank");
+  },
+  async salir(b) { if (b.dataset.ok) return salir(); b.dataset.ok = 1; b.textContent = "¿Seguro? Toca otra vez"; setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = "Salir"; } }, 3000); },
+  sacar: b => remove(R(code, "players/" + b.dataset.id)),
+  cfg: b => update(R(code, "cfg"), { [b.dataset.k]: JSON.parse(b.dataset.v) }),
+  cat(b) { const off = b.getAttribute("aria-pressed") === "true"; if (off && app.querySelectorAll('[data-a=cat][aria-pressed=true]').length === 1) throw mio("Deja al menos una categoría."); return update(R(code, "cfg/off"), { [b.dataset.i]: off ? true : null }); },
+  async palabra() { const i = $("#word"), w = i.value.trim(); if (!w) return i.focus(); await push(R(code, "custom"), { w: tapar(w), by: uid }); const j = $("#word"); if (j) j.value = ""; toast("Palabra agregada."); },
+  empezar, hablar, votar, contar,
+  visto: () => set(R(code, "seen/" + uid), true),
+  pick(b) { pick = b.dataset.id; pintar(); },
+  voto: () => pick && set(R(code, "votes/" + uid), pick),
+  async adivinar() { const g = $("#guess").value.trim(); if (!g) return $("#guess").focus(); const ok = acierta(g, destapar(room.round.w)); await cerrar({ ...room.res, guess: g, win: ok ? "imp" : "gente" }, 1); },
+  rendirse: () => cerrar({ ...room.res, win: "gente" }, 1),
+  lobby: () => update(R(code), { phase: "lobby" })
+};
+app.addEventListener("click", async e => {
+  const b = e.target.closest("[data-a]"); if (!b || b.disabled || busy) return;
+  busy = true; const lento = ["crear", "unirse"].includes(b.dataset.a), t = b.textContent;
+  if (lento) { b.disabled = true; b.textContent = "Un momento…"; }
+  try { await A[b.dataset.a](b); } catch (x) { error(x); } finally { busy = false; if (lento && b.isConnected) { b.disabled = false; b.textContent = t; } }
+});
+app.addEventListener("keydown", e => { if (e.key !== "Enter") return; const a = { code: "unirse", word: "palabra", guess: "adivinar" }[e.target.id]; if (a) app.querySelector(`[data-a=${a}]`)?.click(); });
+
+/* ---------- arranque: si recargas, vuelves a tu sala ---------- */
+pintar();
+(async () => {
+  const c = mem.get("room"), h = location.hash.slice(1).toUpperCase();
+  if (!c || !nombre || (h && h !== c)) return;
+  try { await auth.authStateReady(); if (!auth.currentUser) return; uid = auth.currentUser.uid; const s = (await get(R(c))).val(); if (s?.players?.[uid]?.name) conectar(c); else { mem.set("room", null); lastKey = ""; pintar(); } } catch (e) { console.error(e); }
+})();
+</script>
+<noscript>Este juego necesita JavaScript.</noscript>
+</body>
+</html>
