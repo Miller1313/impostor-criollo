@@ -1,0 +1,15 @@
+name: Publicar el juego
+# Copia main en gh-pages, que es la rama que muestra GitHub Pages
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: git push --force origin HEAD:gh-pages
